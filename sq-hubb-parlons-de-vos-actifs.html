@@ -110,13 +110,13 @@ document.querySelectorAll('form[action*="formsubmit.co"]').forEach(function(f){
       if(!ok){var l=el.closest('label');if(el.type==='checkbox'){if(bad.indexOf('Consentement')<0)bad.push('Consentement');return;}var t=l?(l.querySelector('span')||l).textContent.replace('*','').trim():el.name;if(bad.indexOf(t)<0)bad.push(t);}
     });
     if(bad.length){show('err','<strong style="font-weight:400">Merci de compléter ou corriger :</strong> '+bad.join(', '));return;}
-    btn.disabled=true;var old=btn.textContent;btn.textContent='Envoi en cours…';
+    btn.disabled=true;var old=btn.textContent;btn.textContent='Envoi en cours…';show('ok','Envoi de votre demande en cours, merci de patienter quelques secondes.');
     var url=f.action.replace('formsubmit.co/','formsubmit.co/ajax/');
     var data={};new FormData(f).forEach(function(v,k){data[k]=String(v);});fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)})
      .then(function(r){return r.json().catch(function(){return {success:r.ok?'true':'false',message:'Réponse HTTP '+r.status};});})
      .then(function(d){
        if(String(d.success)==='true'){f.innerHTML='';f.appendChild(box);show('ok','<strong style="font-weight:400;font-size:19px;display:block;margin-bottom:6px">'+f.dataset.merci+'</strong>'+f.dataset.suite);}
-       else{btn.disabled=false;btn.textContent=old;show('err','L\'envoi n\'a pas abouti. Message du service : '+(d.message||'inconnu'));}
+       else{btn.disabled=false;btn.textContent=old;var m=String(d.message||'');var fr=/rate limit/i.test(m)?'Le service d\'envoi limite temporairement les envois depuis cette connexion. Merci de réessayer dans quelques minutes.':(/activat/i.test(m)?'Le formulaire est en attente d\'activation par SQ hubb. Merci de réessayer un peu plus tard.':'L\'envoi n\'a pas abouti. Merci de réessayer dans quelques minutes.');show('err',fr+'<span style="display:block;margin-top:6px;font-size:13px;opacity:.7">Détail technique : '+(m||'inconnu')+'</span>');}
      })
      .catch(function(err){btn.disabled=false;btn.textContent=old;show('err','L\'envoi n\'a pas abouti (connexion au service impossible : '+err.message+'). Il faudra tester depuis une page en ligne.');});
   });
